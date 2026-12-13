@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Pad</title>
+<style>
+  :root {
+    --paper: #fbf7ec;
+    --paper2: #f3ecd9;
+    --ink: #2b2a26;
+    --ink2: #6b6655;
+    --line: #e4dcc4;
+    --rule: #ece3cc;
+    --accent: #e0893c;
+    --green: #3fae6b;
+    --red: #d9534f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+    background: var(--paper); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  #splash { position: fixed; inset: 0; z-index: 40; background: var(--paper2); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; gap: 14px; }
+  #splash img { max-width: 100%; max-height: calc(100% - 44px); object-fit: contain; border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  #splash .hint { color: var(--accent); text-transform: uppercase; letter-spacing: 2px; font-size: 11px; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper2); }
+  .brand { font: 800 18px/1 "Avenir Next", system-ui; letter-spacing: -.5px; }
+  .brand span { color: var(--accent); }
+  header .spacer { flex: 1; }
+  .helper { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 12px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; }
+  .dot.ok { background: var(--green); }
+  .dot.off { background: var(--red); }
+  .dot.busy { background: var(--accent); }
+  #help-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink2); }
+
+  .sessionbar { display: flex; align-items: baseline; gap: 8px; padding: 10px 16px 6px; }
+  .sessionbar .label { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  #session { font: 700 16px/1.2 "Avenir Next", system-ui; }
+  body.nosession #session { color: var(--red); }
+  .uid { margin-left: 8px; font: 11px/1 "SF Mono", ui-monospace, Menlo, monospace; color: var(--ink2); opacity: .8; user-select: all; cursor: text; }
+
+  main { flex: 1; min-height: 0; padding: 4px 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+  #editor { flex: 1 1 auto; width: 100%; min-height: 110px; resize: none; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; font: 14px/26px "SF Mono", ui-monospace, Menlo, monospace; color: var(--ink);
+    background: linear-gradient(var(--paper) 25px, var(--rule) 26px); background-size: 100% 26px; background-attachment: local;
+    outline: none; }
+  #editor:focus { border-color: var(--accent); }
+  #snap { flex: 0 0 auto; max-height: 40%; display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--paper2); }
+  .snaphead { padding: 6px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 8px; }
+  .snaphead b { font: 700 11px/1 "Avenir Next", system-ui; text-transform: uppercase; letter-spacing: 1px; color: var(--ink2); }
+  .snaphead span { font-size: 11px; color: var(--ink2); opacity: .75; }
+  #snapshot { margin: 0; padding: 8px 12px; overflow: auto; white-space: pre;
+    font: 12px/18px "SF Mono", ui-monospace, Menlo, monospace; color: var(--ink); }
+
+  footer { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--paper2); }
+  .fld { display: flex; align-items: center; gap: 6px; }
+  .fld label { color: var(--ink2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  #folder { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; background: var(--paper); width: 160px; }
+  .btn { border: 1px solid var(--line); background: var(--paper); border-radius: 7px; padding: 5px 11px; color: var(--ink); }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  footer .spacer { flex: 1; }
+  #status { color: var(--ink2); font-size: 12px; }
+  .ver { color: var(--ink2); font-size: 11px; }
+  .ef { font-weight: 700; font-style: italic; }
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="assets/NotesPadSplash.jpg" alt="Notes Pad by EventField Audio - a LUNA add-on that syncs with Apple Notes">
+  <div class="hint">click to start</div>
+</div>
+
+<header>
+  <div class="brand">Notes <span>Pad</span></div>
+  <div class="spacer"></div>
+  <div class="helper"><span class="dot" id="helper-dot"></span><span id="helper-label">...</span></div>
+  <button id="help-btn" title="About">?</button>
+</header>
+
+<div class="sessionbar">
+  <span class="label">Session</span>
+  <span id="session">...</span>
+  <span class="uid" id="uid" title="This session's identifier. It matches the [luna:...] marker at the bottom of the Notes entry."></span>
+</div>
+
+<main>
+  <textarea id="editor" placeholder="Take notes for this session..." spellcheck="true"></textarea>
+  <section id="snap">
+    <div class="snaphead"><b>Session info</b><span>read-only, saved into the note</span></div>
+    <pre id="snapshot">No session open.</pre>
+  </section>
+</main>
+
+<footer>
+  <div class="fld"><label>Notes folder</label><input id="folder" type="text" spellcheck="false"></div>
+  <button class="btn" id="refresh-info" title="Rewrite the session snapshot (tempo, levels, pans) now">Session info</button>
+  <button class="btn" id="reload" title="Reload this note from Apple Notes">Reload</button>
+  <button class="btn primary" id="open">Open in Notes</button>
+  <div class="spacer"></div>
+  <span id="status">Loading...</span>
+  <span class="ver"> &nbsp; <span class="ef">EventField Audio</span> &nbsp; Notes Pad 0.2.0</span>
+</footer>
+
+<script src="vendor/luna.global.js"></script>
+<script src="logic.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

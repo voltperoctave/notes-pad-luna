@@ -1,0 +1,19 @@
+{
+    "package_name": "Notes Pad",
+    "id": "com.eventfieldaudio.notespad.luna",
+    "title": "Notes Pad",
+    "version": "0.2.0",
+    "manufacturer": "EventField Audio",
+    "icon": "assets/NotesPadIcon.png",
+    "description": "Session notes that live in your session and in Apple Notes. Notes Pad keeps a note per session in a Notes folder, written and recalled from inside LUNA.",
+    "categories": ["Workflow", "Session Management"],
+    "sdk_version": "3.1.2",
+    "min_luna_version": "3.1.1",
+    "engines": ["luna"],
+    "html": "index.html",
+    "target": "window",
+    "floating": true,
+    "show_with_session": true,
+    "width": 560,
+    "height": 640
+}

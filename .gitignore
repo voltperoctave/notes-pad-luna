@@ -1,0 +1,12 @@
+# Build + release artifacts
+*.lunaaddon
+helper/notes-pad-helper
+helper/*.zip
+helper/*.pkg
+helper/Notes Pad Helper/
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
